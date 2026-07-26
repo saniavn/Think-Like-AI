@@ -1,1 +1,1 @@
-# Think-Like-AI
+# ThinkLikeAI

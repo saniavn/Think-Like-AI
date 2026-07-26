@@ -1,410 +1,417 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>Chat with AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body {
-            font-family: 'Comic Sans MS', cursive, sans-serif;
-            background-color: #d1f9fa;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-            padding: 20px;
-        }
+      body {
+        font-family: "Comic Sans MS", cursive, sans-serif;
+        background-color: #d1f9fa;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        padding: 20px;
+      }
 
-        h1.page-title {
-            text-align: center;
-            font-size: 28px;
-            margin-top: 0px !important; /* Moves title lower */
-            padding-bottom: 0px;
-            color: black;
-            width: 100%;
-        }
+      h1.page-title {
+        text-align: center;
+        font-size: 28px;
+        margin-top: 0px !important;
+        padding-bottom: 0px;
+        color: black;
+        width: 100%;
+      }
 
-        .container {
-          margin-top: 0px !important;
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 15px;
-            width: 95%;
-            max-width: 1400px;
-            height: 85vh; /* Fixed height for both containers */
-            border-radius: 8px;
-            padding: 10px;
-            align-items: stretch; /* Ensures both columns have the same height */
+      .container {
+        margin-top: 0px !important;
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 15px;
+        width: 95%;
+        max-width: 1400px;
+        height: 85vh;
+        border-radius: 8px;
+        padding: 10px;
+        align-items: stretch;
+      }
 
+      #paramContainer,
+      #queryContainer {
+        display: flex;
+        flex-direction: column;
+        height: 600px;
+      }
 
+      #paramContainer {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 350px;
+        text-align: left;
+        background-color: #ffd685;
+      }
 
+      #queryContainer {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        background-color: #ffd685;
+      }
 
-        }
+      .input-group {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        justify-content: flex-start;
+      }
 
-        #paramContainer, #queryContainer {
-            display: flex;
-            flex-direction: column;
-            /* justify-content: space-between; /* Ensures even spacing inside */
-            height: 600px; /* Forces both to take full height */
+      input[type="text"] {
+        width: 75%;
+        padding: 10px;
+        font-size: 18px;
+        border: 2px solid #ccc;
+        border-radius: 6px;
+        resize: none;
+      }
 
-        }
+      .input-group button {
+        flex-shrink: 0;
+      }
+      button {
+        padding: 8px 12px;
+        font-size: 16px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-left: 10px;
+      }
 
+      button:hover {
+        background-color: #0056b3;
+      }
 
-        #paramContainer {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            width: 90%;
-            max-width: 350px;
-            text-align: left;
-            background-color: #ffd685;
-        }
+      .response-container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        margin-top: 0px;
+      }
 
-        #queryContainer {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            width: 100%;
-            background-color: #ffd685;
-        }
+      #responseDisplay {
+        min-height: 250px;
+        height: auto;
+        overflow-y: auto;
+        border: 2px solid #ccc;
+        padding: 15px;
+        background-color: white;
+        border-radius: 6px;
+        margin-top: 0px;
+        text-align: left;
+      }
 
-        .input-group {
-            display: flex;
-            align-items: center;
-            width: 100%;
-            justify-content: flex-start; /* Aligns button to the right */
-        }
+      #logoutContainer {
+        position: absolute;
+        top: 10px;
+        right: 20px;
+        display: flex;
+        gap: 8px;
+      }
 
-        input[type="text"] {
-            width: 75%;
-            padding: 8px;
-            font-size: 14px;
-            border: 2px solid #ccc;
-            border-radius: 6px;
-            resize: none;
-        }
-        .input-group button {
-          flex-shrink: 0;
-        }
-        button {
-            padding: 8px 12px;
-            font-size: 16px;
-            background-color: #007BFF;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-left: 10px;
-        }
+      #logoutButton,
+      #aboutButton {
+        padding: 10px;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #ffa500;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-left: 0;
+      }
 
-        button:hover {
-            background-color: #0056b3;
-        }
+      #logoutButton:hover {
+        background-color: #cc0000;
+      }
 
-        /* Align AI response box with input */
-        .response-container{
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            width: 100%;
-        }
+      #aboutButton:hover {
+        background-color: #cc7000;
+      }
 
-        .token-container {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            width: 100%;
-             overflow-y: auto;
-        }
+      #responseDisplay,
+      #tokenDisplay {
+        width: 100%;
+        max-width: 700px;
+      }
 
-        #responseDisplay, #tokenDisplay {
-            min-height: 100px; /* Prevents shrinking */
-            height: auto; /* Adjust height dynamically */
-            overflow-y: auto;
-            border: 2px solid #ccc;
-            padding: 15px; /* More padding for better spacing */
-            background-color: white;
-            border-radius: 6px;
-            margin-top: 10px;
-            text-align: left;
-        }
+      button.clear-button {
+        background-color: #ffa500;
+      }
 
-        /* Adjust token display for better alignment */
-        #tokenDisplay {
-            min-height: 120px; /* Ensure tokens fit properly */
+      button.clear-button:hover {
+        background-color: #e69500;
+      }
 
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-start;
-            gap: 8px; /* More spacing between tokens */
-        }
+      .param-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
 
+      .param-group label {
+        flex: 1;
+      }
 
-        .token {
-            padding: 5px;
-            margin: 3px;
-            border-radius: 4px;
-            background: #f0f8ff;
-            color: black !important;
-            display: inline-block;
-        }
+      .param-group input[type="range"] {
+        flex: 2;
+        margin: 0 10px;
+      }
 
-        #logoutContainer {
-            position: absolute;
-            top: 10px;
-            right: 20px;
-        }
+      .param-group output {
+        flex: 0.5;
+        text-align: right;
+        min-width: 40px;
+      }
 
-        #logoutButton {
-            padding: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            background-color: #FFA500;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
+      #queryContainer h2 {
+        margin-top: 0px;
+        margin-bottom: 30px;
+      }
 
-        #logoutButton:hover {
-            background-color: #cc0000;
-        }
+      #nextPageButton:hover {
+        background-color: #0056b3;
+        transform: scale(1.05);
+      }
+      .container-wrapper {
+        background-color: #fff3b0;
+      }
 
-        #responseDisplay, #tokenDisplay {
-    width: 100%;
-    max-width: 700px;
-}
+      #chatModel {
+        font-size: 14px;
+        padding: 6px;
+        width: fit-content;
+        max-width: 100%;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        margin-bottom: 10px;
+      }
+      .nav-button-container {
+        display: flex;
+        justify-content: flex-end;
+        width: 95%;
+        position: absolute;
+        padding-right: -50px;
+        margin-top: 650px;
+        margin-right: 30px;
+        right: 100px;
+      }
 
-button.clear-button {
-    background-color: #FFA500; /* Orange color */
-}
+      #nextPageButton {
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+        transition:
+          background 0.3s,
+          transform 0.2s;
+        outline: none;
+      }
+      #backButtonContainer {
+        position: absolute;
+        top: 10px;
+        left: 20px;
+      }
 
-button.clear-button:hover {
-    background-color: #e69500; /* Darker orange on hover */
-}
+      #backButton {
+        padding: 10px;
+        font-size: 14px;
+        font-weight: bold;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
 
-.param-group {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-}
-
-.param-group label {
-    flex: 1; /* Allows label to take available space */
-}
-
-.param-group input[type="range"] {
-    flex: 2; /* Ensures slider takes up more space */
-    margin: 0 10px;
-}
-
-.param-group output {
-    flex: 0.5; /* Ensures output stays in the same line */
-    text-align: right;
-    min-width: 40px; /* Prevents shifting */
-}
-.next-button-container {
-    display: flex;
-    justify-content: flex-end; /* Aligns the button to the right */
-     width: 95%;
-     position: absolute;
-    padding-right: -50px;
-    margin-top: 720px;
-    margin-right: 40px;
-    right: 40px;
-    /* position: relative; */
-}
-#queryContainer h2 {
-  margin-top: 0px;
-  margin-bottom: 30px;
-}
-#nextPageButton {
-    padding: 12px 20px;
-    font-size: 16px;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    background-color: #007BFF; /* Blue color */
-    color: white;
-    cursor: pointer;
-    transition: background 0.3s, transform 0.2s;
-    outline: none;
-}
-
-#nextPageButton:hover {
-    background-color: #0056b3;
-    transform: scale(1.05);
-}
-.container-wrapper {
-  background-color: #fff3b0;}
-
+      #backButton:hover {
+        background-color: #218838;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <h1 class="page-title">Chat with AI</h1>
 
     <div id="logoutContainer">
-        <button id="logoutButton" onclick="logout()"> Log Out</button>
+      <button id="aboutButton" onclick="goToAbout()">About</button>
+      <!-- <button id="logoutButton" onclick="logout()">Exit</button> -->
     </div>
 
     <div class="container">
-
-        <!-- Left: Parameter Explanation Container -->
-        <div id="paramContainer">
-
-          <p><b>Choose a Topic:</b></p>
-              <select id="chatTopic">
-                  <option value="general knowledge">General Knowledge</option>
-                  <option value="science">Science</option>
-                  <option value="history">History</option>
-                  <option value="space">Astronomy</option>
-                  <option value="animals">Animals</option>
-                  <option value="dinosaurs">Dinosaurs</option>
-              </select>
-
-
-      <h2>Parameter Guide</h2>
-
-      <p><b>Temperature:</b> Controls how random AI's answers are.
-          <br>🔽 Low = AI plays it safe. It chooses words that are most likely
-          <br>🔼 High = AI is more creative and random. It might pick less expected words.
-      </p>
-
-      <!-- Temperature Parameter (Now Inline) -->
-      <div class="param-group">
+      <div id="paramContainer">
+        <h2>Parameter Guide</h2>
+        <p>
+          <b>Temperature:</b> Controls how random AI's answers are. <br />🔽 Low
+          = AI plays it safe. It chooses words that are most likely <br />🔼
+          High = AI is more creative and random. It might pick less expected
+          words.
+        </p>
+        <div class="param-group">
           <label for="chatTemperature">Temperature:</label>
-          <input type="range" id="chatTemperature" name="temperature" min="0" max="1" step="0.01" value="0.7"
-                 oninput="this.nextElementSibling.value = this.value">
-          <output>0.7</output>
-      </div>
-
-      <p><b>P-Value:</b> Limits AI's word choices.
-          <br>🔽 Low = If p=0.1 AI picks from the top 10% most likely words only.
-          <br>🔼 High = If p= 0.9 AI considers more word possibilities (up to the top 90%).
-      </p>
-
-      <!-- P-Value Parameter (Now Inline) -->
-      <div class="param-group">
-          <label for="chatTopP">P-Value:</label>
-          <input type="range" id="chatTopP" name="top_p" min="0" max="1" step="0.01" value="0.9"
-                 oninput="this.nextElementSibling.value = this.value">
+          <input
+            type="range"
+            id="chatTemperature"
+            name="temperature"
+            min="0"
+            max="4"
+            step="0.1"
+            value="1"
+            oninput="this.nextElementSibling.value = this.value"
+          />
+          <output>1</output>
+        </div>
+        <p>
+          <b>Top-P:</b> Limits AI's word choices. <br />🔽 Low = If p=0.1 AI
+          picks from the top 10% most likely words only. <br />🔼 High = If p=
+          0.9 AI considers more word possibilities (up to the top 90%).
+        </p>
+        <div class="param-group">
+          <label for="chatTopP">Top-P:</label>
+          <input
+            type="range"
+            id="chatTopP"
+            name="top_p"
+            min="0"
+            max="1"
+            step="0.1"
+            value="0.9"
+            oninput="this.nextElementSibling.value = this.value"
+          />
           <output>0.9</output>
+        </div>
       </div>
-  </div>
 
-
-        <!-- Right: Chat Container -->
-
-        <div id="queryContainer">
-            <h2>Ask AI a question</h2>
-
-            <div class="input-group">
-                <input type="text" id="queryInput" name="query" placeholder="Type your question here..." required>
-                <button onclick="sendQuery()">Submit</button>
-                <button class="clear-button" onclick="clearQuery()">Clear</button>
-            </div>
-
-            <div class="response-container">
-                <h3>AI Response:</h3>
-                <div id="responseDisplay"></div>
-            </div>
-
-            <div class="token-container">
-                <h3>Token Probabilities:</h3>
-                <div id="tokenDisplay"></div>
-            </div>
-
+      <div id="queryContainer">
+        <h2>Ask AI a question</h2>
+        <div class="input-group">
+          <input
+            type="text"
+            id="queryInput"
+            name="query"
+            placeholder="Type your question here..."
+            required
+            autocomplete="off"
+          />
+          <button id="submitBtn" onclick="sendQuery()">Submit</button>
+          <button class="clear-button" onclick="clearQuery()">Clear</button>
+        </div>
+        <div class="response-container">
+          <h3>AI Response:</h3>
+          <div id="responseDisplay"></div>
+        </div>
       </div>
     </div>
-    <div class="next-button-container">
-        <button id="nextPageButton" onclick="goToChat()">Next →</button>
+    <div id="backButtonContainer">
+      <button id="backButton" onclick="goBack()">
+        ← Back to Next Token Generation
+      </button>
     </div>
-
     <script>
+      localStorage.setItem("user_id", "{{ user_id }}");
 
-    function goToChat() {
-        let userId = localStorage.getItem("user_id"); // Retrieve user_id from localStorage
+      function logout() {
+        localStorage.removeItem("user_id");
 
-        if (!userId) {
-            console.error("No user_id found! Redirecting to login.");
-            window.location.href = "/"; // Redirect to login if user_id is missing
-            return;
+        try {
+          window.open("", "_self");
+          window.close();
+        } catch (e) {
+          console.log("Browser blocked closing the tab.");
         }
 
-        window.location.href = `/build_prompt?user_id=${userId}`;
-
-    }
-
-
-        function sendQuery() {
-      const query = document.getElementById('queryInput').value;
-      const temperature = parseFloat(document.getElementById('chatTemperature').value);
-      const top_p = parseFloat(document.getElementById('chatTopP').value);
-
-      // Retrieve user_id from localStorage
-      let userId = localStorage.getItem("user_id");
-      if (!userId) {
-          console.error("No user_id found! Ensure the login session is properly stored.");
-          alert("User session not found. Please log in again.");
-          return; // Stop execution if user_id is missing
+        setTimeout(function () {
+          window.location.replace("about:blank");
+        }, 100);
       }
 
-      fetch('/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+      function goToAbout() {
+        const userId = localStorage.getItem("user_id");
+        window.location.href = userId
+          ? `/about?user_id=${userId}&from=chat`
+          : "/about";
+      }
+
+      function clearQuery() {
+        document.getElementById("queryInput").value = "";
+      }
+
+      function sendQuery() {
+        const query = document.getElementById("queryInput").value;
+        const temperature = parseFloat(
+          document.getElementById("chatTemperature").value,
+        );
+        const top_p = parseFloat(document.getElementById("chatTopP").value);
+        const model = "SmolLM-360M";
+        const userId = localStorage.getItem("user_id");
+
+        if (!query || !userId || userId === "null") {
+          alert("Please enter a question and make sure you're logged in.");
+          return;
+        }
+
+        document.getElementById("responseDisplay").innerHTML = "Thinking...";
+
+        fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-              user_id: userId,  // ✅ Include user ID
-              query: query,
-              temperature: temperature,
-              top_p: top_p
+            user_id: userId,
+            query: query,
+            temperature: temperature,
+            top_p: top_p,
+            model: model,
+          }),
+        })
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error("Server returned error: " + res.status);
+            }
+            return res.json();
           })
-      })
-      .then(response => response.json())
-      .then(data => {
-          document.getElementById('responseDisplay').innerHTML = `<strong>Answer:</strong> ${data.answer}`;
-          displayTokens(data.output_tokens, data.word_probabilities);
-      })
-      .catch(error => console.error('Error:', error));
-  }
+          .then((data) => {
+            document.getElementById("responseDisplay").innerHTML = data.answer;
+          })
+          .catch((err) => {
+            console.error("Error in sendQuery:", err);
+            alert("Something went wrong. Try again.");
+          });
+      }
 
-
-        function displayTokens(tokens, probabilities) {
-            const tokenDisplay = document.getElementById('tokenDisplay');
-            tokenDisplay.innerHTML = '';
-
-            if (!tokens || !probabilities) return;
-
-            tokens.forEach((token, index) => {
-                const tokenElement = document.createElement('span');
-                tokenElement.classList.add('token');
-                tokenElement.innerHTML = `<b>${token}</b> (Prob: ${probabilities[index] || "N/A"}%)`;
-                tokenElement.style.backgroundColor = getRainbowColor(index, tokens.length);
-                tokenElement.style.color = 'black';
-                tokenElement.style.padding = '5px 8px';
-                tokenElement.style.margin = '2px';
-                tokenElement.style.display = 'inline-block';
-                tokenDisplay.appendChild(tokenElement);
-            });
+      function goBack() {
+        const userId = localStorage.getItem("user_id");
+        if (userId) {
+          window.location.href = `/home?user_id=${userId}`;
+        } else {
+          // Fallback in case user_id is missing
+          alert("Could not find user session. Redirecting to login.");
+          window.location.href = "/";
         }
-
-        function getRainbowColor(index, total) {
-            let hue = (index / total) * 360;
-            return `hsl(${hue}, 100%, 85%)`;
-        }
-
-        function logout() {
-            window.location.href = "/";
-        }
-
-        function clearQuery() {
-        document.getElementById('queryInput').value = ''; // Clears the text input field
-    }
-
+      }
     </script>
-
-</body>
+  </body>
 </html>

@@ -1,0 +1,8 @@
+Flask>=2.0
+gunicorn
+transformers>=4.0
+torch
+
+
+
+
